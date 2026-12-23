@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="icons/ta-32.png"><title>Trader Assistance</title>
+<link rel="stylesheet" href="panel.css">
+<script defer src="common.js"></script>
+<script defer src="gallery.js"></script>
+<script defer src="themes.js"></script>
+<script defer src="look.js"></script>
+<script defer src="drag.js"></script><script defer src="panel.js"></script><script defer src="settings.js"></script>
+</head>
+<body hidden>
+<header><h1 class="ta-brand"><img src="icons/brand.png" alt="Trader Assistance" title="Trader Assistance"></h1><span id="game" class="tag"></span><button id="prefs" aria-label="Settings" title="Settings">⚙</button><button title="Close Trader Assistance" aria-label="Close Trader Assistance" id="close">×</button></header>
+<section id="settings" hidden>
+<input id="findSettings" type="search" placeholder="Find a setting" aria-label="Find a setting">
+<details><summary>General</summary><button type="button" id="runSetup">Replay setup</button><div>Open saved searches and history in</div><label><input type="radio" name="targetTab" id="sameTab" checked> Current tab</label><label><input type="radio" name="targetTab" id="newTab"> New tab</label>
+<label><input type="checkbox" id="compact"> Short numbers (1K, 1M)</label>
+<h3>Item links</h3><div id="sites"></div>
+<h3>Quick links</h3>
+<label><input type="checkbox" id="quick"> Show website links below the game tabs</label>
+<div id="tabsChoice"></div><label>Keyboard shortcut<input id="shortcut" placeholder="Alt+Shift+Y" maxlength="44"></label>
+<p>Click and press a shortcut for the Firefox sidebar. Backspace clears it.</p>
+<label><input type="checkbox" id="orb"> Show the draggable extension icon</label>
+
+</details>
+<details><summary>Website access</summary>
+<p>Trade, Wiki, Craft of Exile and PoEDB are enabled for both games. Add an HTTPS address to enable its whole host. Save other pages under the selected game.</p>
+<input id="siteOrigin" placeholder="https://www.youtube.com" aria-label="Website URL">
+<button id="grant">Add website</button> <button id="every">Enable all HTTPS sites</button>
+<div id="hosts"></div><p id="hostStatus" role="status">Firefox permissions take effect immediately. Reload open sites after changes.</p></details>
+<details><summary>Appearance</summary>
+<label>Sidebar display<select id="layout"><option value="auto">Automatic</option><option value="push">Push content</option><option value="overlay">Overlay</option></select></label>
+<p>Automatic makes room on Trade, Wiki, Craft of Exile and PoEDB. It overlays the page on narrow windows and other sites.</p>
+<label>Sidebar position<select id="side"><option value="left">Left</option><option value="right">Right</option></select></label>
+<p>Drag the edge facing the page to resize.</p>
+<label>Theme<select id="theme"></select></label><div id="custom"></div>
+<label>Font size<select id="size"><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>19</option><option>20</option><option>21</option><option>22</option><option>23</option><option>24</option></select></label>
+<button id="resetLook">Reset appearance</button><h3>Folder colours</h3><p>Shared across themes. Text contrast adjusts automatically.</p><div id="palette"></div><button id="resetColours">Reset folder colours</button></details>
+<details><summary>History</summary>
+<label><input type="checkbox" id="record"> Remember searches</label>
+<label><input type="checkbox" id="colourHistory" checked><span>Colour history names by rarity</span></label>
+<label>Searches per game<input type="number" min="1" id="limit" required></label>
+<label><input type="checkbox" id="unlimited"> Keep until cleared</label>
+<button id="clear">Clear selected game history</button></details>
+
+<details id="ratesSection"><summary>Prices &amp; rates</summary>
+<form id="ratesForm" novalidate>
+<h2>Currency options</h2>
+<p>Choose which conversions appear under each price. The original currency stays on the listing.</p>
+<div id="currencies"></div>
+<label class="ninja"><input type="checkbox" id="useNinja" checked><img src="icons/ninja.png" width="22" height="22" alt="">Use POE Ninja rates</label>
+<div id="inputs"></div>
+<p id="reference" role="status"></p>
+<label class="hide"><input type="checkbox" id="hide"> Hide rates and conversions</label>
+
+
+</form>
+<section id="market">
+
+<p id="message" role="status"></p>
+<button id="enable" hidden>Enable rates</button>
+<div id="live"></div></section>
+</details>
+<div id="dataSection"><h3>Game data</h3><p>Craft of Exile · bases, modifiers, tiers and item levels. Unique stats and icons update with the extension.</p>
+<div id="fresh"></div><label><input type="checkbox" id="autoData"> Check every 6 hours</label>
+<button id="updateData">Check for updates</button><p id="dataReport" role="status"></p></div>
+</section>
+<div id="settingsBar"><p id="status" role="status"></p><div class="line"><button id="discard">Close</button><button class="primary" id="apply" type="submit" form="ratesForm">Save all settings</button></div></div>
+<main id="library">
+<div id="games" role="tablist" aria-label="Saved searches by game">
+<button id="game1" aria-pressed="false"><img src="icons/game1.png" alt="">PoE 1</button>
+<button id="game2" aria-pressed="true"><img src="icons/game2.png" alt="">PoE 2</button>
+</div>
+
+<div id="quickLinks" class="line"></div>
+<div id="legacyWeb" hidden><p>Choose a destination for your previous Web folders.</p><button id="assign1">PoE 1</button> <button id="assign2">PoE 2</button></div>
+<nav><button id="saved" aria-pressed="true">Saved</button><button id="recent" aria-pressed="false">History</button></nav>
+<div class="line" id="librarySearch"><input type="search" id="filter" aria-label="Filter searches"></div><div class="line" id="backup"><button id="addFolder">＋ New folder</button><button id="import" title="Import a Trader Assistance link or JSON backup">↑ Import</button><button id="export" title="Export this game’s folders and saved searches as JSON">↓ Export</button></div>
+<input type="file" accept=".json" hidden id="file">
+<div id="list"></div><div id="topDrop" hidden>Move to top level</div>
+</main>
+<footer><span id="updated"></span></footer>
+<dialog id="newFolder"><form id="folderForm">
+<h2 id="folderTitle">New folder</h2><label>Folder name<input required id="folderName" maxlength="50" autocomplete="off"></label>
+
+<label>Total currency<span class="unitBox"><img alt="" id="totalUnitImg"><select id="totalUnit"><option value="">Hide total</option></select></span></label>
+<label>Folder icon<select id="group"></select></label>
+<div id="gallery"></div>
+<div class="line" id="chosen"><span id="iconName"></span><button type="button" id="resetIcon">Clear icon</button></div>
+<p id="folderError" role="alert"></p>
+<div class="line"><button type="button" id="cancelFolder">Cancel</button><button class="primary" id="create">Create</button></div>
+</form></dialog>
+<dialog id="editor">
+<form id="edit">
+<h2 id="title">Save search</h2>
+<label id="urlBox" hidden>Saved link<input readonly id="url" type="url" placeholder="Paste a trade search URL" required maxlength="12000"></label>
+<label>Name<input id="name" placeholder="e.g. Poison bow" maxlength="90" required></label>
+<div class="priceRow">
+<label>Price<input id="amount" type="number" step="any" min="0" max="1000000000000" placeholder="Optional"></label>
+<label>Currency<span class="unitBox"><img id="unitImg" alt=""><select id="unit"></select></span></label></div>
+<p id="priceHint"></p><button type="button" id="useLowest">Use lowest loaded price</button>
+<p id="destination"></p>
+<p id="invalid" role="alert"></p>
+<div class="line"><button id="cancel" type="button">Cancel</button><button class="primary">Save</button></div>
+</form>
+</dialog>
+<dialog id="relocate"><h2 id="moveTitle">Move search</h2><p id="origin"></p><input type="search" id="findFolder" placeholder="Find a folder"><select id="dest" aria-label="Destination folder" size="6"></select><div class="line"><button id="cancelMove">Cancel</button><button class="primary" id="moveNow">Move search</button></div></dialog>
+<div id="actions" popover="manual"></div>
+<dialog id="share">
+<h2>Export &amp; share folder</h2><p id="shareInfo"></p>
+<input id="shareLink" readonly aria-label="Folder link"><p id="shareNote"></p>
+<div class="line"><button id="endShare">Close</button><button id="download">Download JSON</button><button class="primary" id="copy">Copy link</button></div>
+</dialog>
+<dialog id="importDialog">
+<h2>Import searches</h2><p>Links are filed by game. Existing searches are kept.</p>
+<button id="browse">Choose JSON backup</button>
+<label>Or paste a Trader Assistance folder link<input id="paste" maxlength="16500" autocomplete="off" placeholder="https://…#ts1="></label>
+<p id="importStatus" role="status"></p>
+<div class="line"><button id="endImport">Cancel</button><button id="accept" class="primary" disabled>Import folder</button></div>
+</dialog>
+<div id="notice" hidden role="status"></div>
+</body></html>

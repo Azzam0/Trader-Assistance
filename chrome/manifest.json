@@ -1,0 +1,142 @@
+{
+  "manifest_version": 3,
+  "name": "Trader Assistance",
+  "version": "1.0",
+  "description": "Save PoE 1 and PoE 2 searches, open item-specific Wiki, Craft of Exile and PoEDB links, and compare automatic or manual currency rates.",
+  "icons": {
+    "16": "icons/ta-16.png",
+    "19": "icons/ta-19.png",
+    "24": "icons/ta-24.png",
+    "32": "icons/ta-32.png",
+    "38": "icons/ta-38.png",
+    "48": "icons/ta-48.png",
+    "64": "icons/ta-64.png",
+    "96": "icons/ta-96.png",
+    "128": "icons/ta-128.png"
+  },
+  "action": {
+    "default_icon": {
+      "16": "icons/ta-16.png",
+      "19": "icons/ta-19.png",
+      "24": "icons/ta-24.png",
+      "32": "icons/ta-32.png",
+      "38": "icons/ta-38.png",
+      "48": "icons/ta-48.png",
+      "64": "icons/ta-64.png",
+      "96": "icons/ta-96.png",
+      "128": "icons/ta-128.png"
+    },
+    "default_title": "Toggle Trader Assistance"
+  },
+  "commands": {
+    "toggle-trade-slop": {
+      "description": "Open Trader Assistance side panel",
+      "suggested_key": {
+        "default": "Alt+Shift+Y"
+      }
+    }
+  },
+  "permissions": [
+    "storage",
+    "scripting",
+    "alarms",
+    "unlimitedStorage",
+    "sidePanel"
+  ],
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.pathofexile.com/trade",
+        "https://*.pathofexile.com/trade?*",
+        "https://*.pathofexile.com/trade/*",
+        "https://*.pathofexile.com/trade2",
+        "https://*.pathofexile.com/trade2?*",
+        "https://*.pathofexile.com/trade2/*",
+        "https://*.pathofexile2.com/trade",
+        "https://*.pathofexile2.com/trade?*",
+        "https://*.pathofexile2.com/trade/*",
+        "https://*.pathofexile2.com/trade2",
+        "https://*.pathofexile2.com/trade2?*",
+        "https://*.pathofexile2.com/trade2/*"
+      ],
+      "js": [
+        "common.js",
+        "themes.js",
+        "edge.js",
+        "bases.js",
+        "beta.js",
+        "items.js",
+        "stats.js",
+        "uniques.js",
+        "filters.js",
+        "copy-item.js",
+        "trade.js"
+      ],
+      "css": [
+        "trade.css"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://www.craftofexile.com/*"
+      ],
+      "js": [
+        "highlight.js"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://*.poewiki.net/*",
+        "https://*.poe2wiki.net/*",
+        "https://*.craftofexile.com/*",
+        "https://*.poedb.tw/*",
+        "https://*.poe2db.tw/*"
+      ],
+      "js": [
+        "common.js",
+        "themes.js",
+        "page.js",
+        "edge.js"
+      ],
+      "css": [
+        "trade.css"
+      ]
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "panel.html",
+        "icons/*"
+      ],
+      "matches": [
+        "https://*/*"
+      ]
+    },
+    {
+      "resources": [
+        "setup.html"
+      ],
+      "matches": [
+        "https://*.pathofexile.com/*",
+        "https://*.pathofexile2.com/*"
+      ]
+    }
+  ],
+  "host_permissions": [
+    "https://poe.ninja/*",
+    "https://www.craftofexile.com/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*"
+  ],
+  "side_panel": {
+    "default_path": "panel.html"
+  },
+  "minimum_chrome_version": "141"
+}
