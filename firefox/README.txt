@@ -1,17 +1,17 @@
-Trader Assistance 1.0  |  Firefox desktop 142+
+Trader Assistance 1.1  |  Firefox desktop 142+
 
 Install or update
 Before switching from a development build, export your saved folders separately for each game.
-Enter about:debugging#/runtime/this-firefox in Firefox. Remove the previous
-temporary version, select Load Temporary Add-on, then select this ZIP.
-Alternatively, extract the ZIP and select manifest.json. Reload trade tabs.
+For permanent installation submit this ZIP as a new version of the existing
+Mozilla add-on. In about:addons use Install Add-on From File with Mozilla's
+signed XPI. Keep your existing signed installation and its data in place.
 The extension ID is unchanged. If necessary, restore the JSON backup with Import above the folder list.
-Firefox unloads unsigned temporary extensions on restart.
-https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/
+Trader Assistance is an independent tool. Grinding Gear Games does not sponsor, endorse or operate it.
 
-Version 1.0
-First official release. Each subsequent release with fixes or features
-increments the second number (1.1, 1.2, 1.3 and so on).
+Version 1.1
+Remembers folded folders per game. Middle-click a Saved or History entry to
+open it in a background tab. Adjust width under Settings > Appearance.
+Improved icon recovery, item copying, stat validation and folder labels.
 Version 2.0 is reserved for major changes.
 
 Setup opens in a centred popup. The trade page remains usable around it.
@@ -174,7 +174,7 @@ General includes item links and optional short numbers for saved prices,
 totals and listing conversions. Exact saved amounts remain in the editor.
 PoE Trade is the default theme. Under Appearance, choose Automatic, Push content or Overlay and the left or right edge.
 Automatic reserves space on the supported PoE sites when at least 760 CSS pixels remain for the page. Other sites use Overlay.
-Fixed elements and minimum page widths may still cause overlap. Drag the inside edge to resize. Available width depends on the viewport.
+Fixed elements and minimum page widths may still cause overlap. Choose Adjust sidebar width in Appearance, then drag the inside edge. Available width depends on the viewport.
 Search settings or expand sections. Use Save all settings to commit changes and stay in settings. Close leaves settings.
 Appearance includes ten themes and Custom. Folder colours are independent
 and shared across games. You can set additional levels after creating them.

@@ -1,13 +1,16 @@
-Trader Assistance 1.0 | Google Chrome desktop 141+
+Trader Assistance 1.1 | Google Chrome desktop 141+
 Extract this ZIP, open chrome://extensions, enable Developer mode and
 choose Load unpacked. Select the folder containing manifest.json.
 Keep the folder in place. To update, back up your libraries first, replace
 the files in the same folder, click Reload and refresh trade pages.
 Change shortcuts at chrome://extensions/shortcuts.
 
-Version 1.0
-First official release. Each subsequent release with fixes or features
-increments the second number (1.1, 1.2, 1.3 and so on).
+Trader Assistance is an independent tool. Grinding Gear Games does not sponsor, endorse or operate it.
+
+Version 1.1
+Remembers folded folders per game. Middle-click a Saved or History entry to
+open it in a background tab. Adjust width under Settings > Appearance.
+Improved icon recovery, item copying, stat validation and folder labels.
 Version 2.0 is reserved for major changes.
 
 Setup opens in a centred popup. The trade page remains usable around it.
@@ -170,7 +173,7 @@ General includes item links and optional short numbers for saved prices,
 totals and listing conversions. Exact saved amounts remain in the editor.
 PoE Trade is the default theme. Under Appearance, choose Automatic, Push content or Overlay and the left or right edge.
 Automatic reserves space on the supported PoE sites when at least 760 CSS pixels remain for the page. Other sites use Overlay.
-Fixed elements and minimum page widths may still cause overlap. Drag the inside edge to resize. Available width depends on the viewport.
+Fixed elements and minimum page widths may still cause overlap. Choose Adjust sidebar width in Appearance, then drag the inside edge. Available width depends on the viewport.
 Search settings or expand sections. Use Save all settings to commit changes and stay in settings. Close leaves settings.
 Appearance includes ten themes and Custom. Folder colours are independent
 and shared across games. You can set additional levels after creating them.

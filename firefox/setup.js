@@ -43,7 +43,7 @@ $('replay').onclick=()=>show(0);$('closeEnd').onclick=()=>{$('finish').hidden=tr
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('info').open){if(!$('finish').hidden)$('closeEnd').click();else if(!$('stage').hidden)closePreview()}})
 $('theme').replaceChildren(...[...Object.keys(themes),'Custom'].map(k=>new Option(k,k)))
 $('size').value=standard.size
-swatches('palette',['Main folders','Level 2','Level 3','Level 4'],defaultsPalette)
+swatches('palette',['Main folders','Subfolders','Nested subfolders','Deep subfolders'],defaultsPalette)
 swatches('custom',['Background','Accent','Text','Muted'],themes.Original)
 function colors(){
  const key=$('theme').value,custom=key==='Custom';$('custom').hidden=!custom

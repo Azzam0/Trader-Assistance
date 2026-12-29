@@ -120,6 +120,7 @@
     if(!entries.length)return;
     const query=itemQuery(),items=entries.map(row=>extract(row,query));
     if(iconPrefs.craft!==false)needTables(here.game,items,scheduleResults);
+    tradeFilters.observeListings(here.game,entries,items);
     const levels=entries.map(listingLevel);
     for(const [i,row] of entries.entries()){
       const item=items[i],{p,id,amount,bulk}=priceInfo(row,rates);

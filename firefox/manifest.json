@@ -1,15 +1,16 @@
 {
   "manifest_version": 3,
   "name": "Trader Assistance",
-  "version": "1.0",
-  "description": "Save PoE 1 and PoE 2 searches, open item-specific Wiki, Craft of Exile and PoEDB links, and compare automatic or manual currency rates.",
+  "version": "1.1",
+  "description": "Save Path of Exile 1 and 2 trade searches, compare prices and track the cost of your next upgrades.",
   "browser_specific_settings": {
     "gecko": {
       "id": "tradefolio@local.invalid",
       "strict_min_version": "142.0",
       "data_collection_permissions": {
         "required": [
-          "none"
+          "websiteContent",
+          "browsingActivity"
         ]
       }
     }

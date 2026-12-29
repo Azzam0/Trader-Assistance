@@ -573,6 +573,45 @@ const tradeFilters=(()=>{
       buyoutBoxes.set(box,{observer,game});decorate();
     }
   }
+  // Record positive evidence only for the exact base that rolled it.
+  // Never borrow a tier range from another item.
+  const observed={1:new Map(),2:new Map()};
+  function noteAffix(game,k,base){
+    const map=observed[game];
+    if(!map.has(k))map.set(k,new Set());
+    const names=map.get(k),before=names.size;
+    names.add(base);
+    return names.size!==before;
+  }
+  for(const k of ['increased ignite magnitude','damaging ailments deal damage faster'])
+    noteAffix(2,k,'Runeforged Knightly Mitts');
+  function hasObserved(game,k,base,ids){
+    const names=observed[game].get(k);
+    if(!names)return false;
+    if(base)return names.has(base.name);
+    for(const name of names)if(ids.includes(BASES[game][name]?.[0]))return true;
+    return false;
+  }
+  const checkedContent=new WeakMap();
+  function observeListings(game,entries,items){
+    if(!validate)return;
+    const map=allowed(game);
+    let changed=false;
+    entries.forEach((row,i)=>{
+      const base=items[i].base;
+      if(!base||row.querySelector('.uniquePopup,.item-popup--unique,[data-rarity="unique"]'))return;
+      const content=row.querySelector('.item-popup__content,.itemBoxContent,.item-content');
+      if(!content)return;
+      const signature=base.name+'|'+content.textContent;
+      if(checkedContent.get(content)===signature)return;
+      checkedContent.set(content,signature);
+      for(const value of listingAffixes(content.innerText||content.textContent)){
+        const k=key(value);
+        if(map.has(k)&&noteAffix(game,k,base.name))changed=true;
+      }
+    });
+    if(changed)scheduleCheck();
+  }
   function extra(game,unique){
     setupPrices(game);
     attachValidation();
@@ -596,7 +635,7 @@ const tradeFilters=(()=>{
       const el=first('.filter-title,.filter-name,.filter-text,.stat-name,[data-stat-text],.filter-label,.filter-property',row);
       if(!el||el.closest(statRow)!==row)continue;
       const tests=validate?candidates(row,el,map):[];
-      const invalid=!!(tests.length&&(unique?Array.isArray(u)&&!tests.some(k=>u.includes(k)):ids.length&&!tests.some(k=>ids.some(b=>map.get(k)?.has(b)))));
+      const invalid=!!(tests.length&&(unique?Array.isArray(u)&&!tests.some(k=>u.includes(k)):ids.length&&!tests.some(k=>hasObserved(game,k,base,ids)||ids.some(b=>map.get(k)?.has(b)))));
       if(invalid){
         if(!el.classList.contains('ts-incompatible'))el.dataset.tsTitle=el.getAttribute('title')||'';
         el.title=!unique&&game===2&&tests.includes('increased critical damage bonus')&&ids.some(b=>map.get('to critical damage bonus')?.has(b))
@@ -679,5 +718,5 @@ const tradeFilters=(()=>{
     const cat=category()||'Any',rank=clean(rarity?.textContent)||'Any';
     return /^any$/i.test(cat)&&/^any$/i.test(rank)?'':cat+' - '+rank;
   }
-  return {query,searchName,historyRarity,historyLabel:()=>searchName()||'All items',sync,reset(game){delete indexes[game];delete dataIndex[game];for(const state of records.values())discard(state)}};
+  return {observeListings,query,searchName,historyRarity,historyLabel:()=>searchName()||'All items',sync,reset(game){delete indexes[game];delete dataIndex[game];for(const state of records.values())discard(state)}};
 })();

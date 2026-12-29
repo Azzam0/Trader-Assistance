@@ -2,7 +2,14 @@
 const $=id=>document.getElementById(id);
 const store=browser.storage.local;
 let saved=[],recent=[],mode='saved',current=null,editing='',toast,market={},marketKey='',lastTab,request=0,sequence=0;
-const folded=new Set();
+const closedFolders={1:new Set(),2:new Set()};
+function rememberFold(id,closed){
+  const set=closedFolders[selected];
+  if(!id||set.has(id)===closed)return;
+  if(closed)set.add(id);else set.delete(id);
+  store.set({['closedFolders'+selected]:[...set]}).catch(()=>notice('Could not remember folder state.'));
+}
+const folded={has:id=>closedFolders[selected].has(id),delete:id=>rememberFold(id,false),add:id=>rememberFold(id,true)};
 let folders=[],into='',renaming='',iconPrefs={};
 const embedded=window!==window.top;
 const openTab=url=>embedded?window.open(url,'_blank','noopener,noreferrer'):browser.tabs.create({url});
@@ -84,7 +91,7 @@ function tabs(){
 }
 function selectGame(g,reset=false){
   if(reset){
-    $('filter').value='';mode='saved';folded.clear();
+    $('filter').value='';mode='saved';
     for(const d of document.querySelectorAll('dialog[open]'))d.close();
   }
   selected=g;gallery=gameIcons[g];
@@ -492,6 +499,12 @@ function render(){
 
       const row=document.createElement('div');row.className='item'+(current?.url===t.url?' active':'');
       const open=button(entry.name,'Open '+entry.name+(appearance.newTab?' in a new tab':' in this tab'),()=>browser.runtime.sendMessage({type:'navigate',history,url:t.url,newTab:appearance.newTab}));
+      open.onmousedown=e=>{if(e.button===1)e.preventDefault()};
+      open.onauxclick=e=>{
+        if(e.button!==1)return;
+        e.preventDefault();e.stopPropagation();
+        browser.runtime.sendMessage({type:'navigate',history,url:t.url,newTab:true,background:true});
+      };
       if(history && preferences.colourHistory!==false){
         const title=document.createElement('span');
         title.dataset.historyRarity=['normal','magic','rare','unique'].includes(entry.rarity)?entry.rarity:'unknown';
@@ -759,7 +772,7 @@ $('accept').onclick=async()=>{
 let readNumber=0;
 async function read(){
   const stamp=++readNumber;
-  const data=await store.get({saved:[],recent:[],colourHistory:true,track:true,tradeStyle1:null,tradeStyle2:null,appearance:{},historyLimit:200,folders:[],iconPrefs:{},library1:null,library2:null});
+  const data=await store.get({closedFolders1:[],closedFolders2:[],saved:[],recent:[],colourHistory:true,track:true,tradeStyle1:null,tradeStyle2:null,appearance:{},historyLimit:200,folders:[],iconPrefs:{},library1:null,library2:null});
   if(!data.library1||!data.library2){
     const migrated=splitGames(data,selected);
     data.library1??=migrated[1];data.library2??=migrated[2];
@@ -787,7 +800,10 @@ async function read(){
   }
   const prices=await store.get([...keys]);
   if(stamp!==readNumber)return;
-  for(const g of games)library[g]=books[g-1];
+  for(const g of games){
+    library[g]=books[g-1];
+    if(!loaded)closedFolders[g]=new Set(data['closedFolders'+g]);
+  }
 
   rateBook=prices;
   allHistory=data.recent;iconPrefs=data.iconPrefs;
@@ -944,11 +960,22 @@ async function loadOptions(){
   for(const id of Object.keys(orbs))$('show-'+id).checked=(prefs.shown||defaults).includes(id);
   updateFields(true);
 }
+const adjust=$('adjustWidth'),appearanceSection=adjust.closest('details');
+adjust.hidden=!embedded;
+function setAdjust(on){
+  adjust.setAttribute('aria-pressed',String(on));
+  adjust.textContent=on?'Done adjusting':'Adjust sidebar width';
+  $('adjustHelp').hidden=!on;
+  if(embedded)window.parent.postMessage(on?'ta-adjust-start':'ta-adjust-stop','*');
+}
+adjust.onclick=()=>setAdjust(adjust.getAttribute('aria-pressed')!=='true');
+appearanceSection.addEventListener('toggle',()=>{if(!appearanceSection.open)setAdjust(false)});
+$('findSettings').addEventListener('input',()=>setAdjust(false));
 $('prefs').onclick=()=>{if(!$('settings').hidden)closeSettings();else openSettings()};
 $('discard').onclick=closeSettings;
 $('ratesForm').onsubmit=async e=>{
   e.preventDefault();
-  const next=look();
+  setAdjust(false);const next=look();
 
   if(!$('limit').reportValidity())return;
   const historyLimit=$('unlimited').checked?0:Number($('limit').value);
@@ -986,6 +1013,14 @@ $('ratesForm').onsubmit=async e=>{
 };
 browser.storage.onChanged.addListener((changes,area)=>{
   if(area!=='local')return;
+  for(const g of games){
+    const change=changes['closedFolders'+g];
+    if(!change)continue;
+    const next=new Set(change.newValue||[]),old=closedFolders[g];
+    if(next.size===old.size&&[...next].every(id=>old.has(id)))continue;
+    closedFolders[g]=next;
+    if(loaded&&g===selected&&mode==='saved'&&!$('filter').value)render();
+  }
   if(['tradeStyle1','tradeStyle2','library1','library2','recent','track','colourHistory','iconPrefs','appearance','historyLimit'].some(k=>changes[k])||Object.keys(changes).some(k=>/^(?:(?:price|settings):|(?:wiki|db|craft|web)[12]$)/.test(k)))read();
   if(current&&(changes[settingsKey(current)]||changes.rateAccess))refresh(true);
 });

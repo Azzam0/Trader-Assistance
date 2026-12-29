@@ -29,9 +29,14 @@
   }
   const grip=document.createElement('div');
   grip.id='ts-resize';grip.title='Drag to resize Trader Assistance';
-  let dragging=false;
+  let dragging=false,adjusting=false;
+  function adjustWidth(on){
+    adjusting=on&&!!drawer;
+    if(!adjusting)grip.remove();
+    else {grip.style.background='#65b2df';mount();position()}
+  }
   grip.onpointerdown=e=>{
-    if(e.button!==0)return;
+    if(!adjusting||e.button!==0)return;
     e.preventDefault();grip.setPointerCapture(e.pointerId);dragging=true;
   };
   grip.onpointermove=e=>{if(dragging)resize(Math.max(300,Math.min(800,Math.round(right?innerWidth-e.clientX:e.clientX))))};
@@ -111,6 +116,9 @@
     return true;
   }
   window.addEventListener('message',e=>{
+    if(drawer&&e.source===drawer.contentWindow&&['ta-adjust-start','ta-adjust-stop'].includes(e.data)){
+      adjustWidth(e.data==='ta-adjust-start');
+    }
     if(setupFrame && e.source===setupFrame.contentWindow && e.data==='ta-setup-dismiss'){
       setupFrame.remove();setupFrame=null;
     }
@@ -122,14 +130,15 @@
   }
   function mount(){
     const root=document.documentElement;
+    if(img.parentNode!==edge)edge.append(img);
     if(!edge.isConnected)root.append(edge);
     if(drawer&&!drawer.isConnected)root.append(drawer);
-    if(drawer&&!grip.isConnected)root.append(grip);
+    if(drawer&&adjusting&&!grip.isConnected)root.append(grip);
   }
   function toggle(open,persist=true){
     revision++;
     if(persist)sendTradeMessage({type:'drawer',open});
-    if(!open){drawer?.remove();grip.remove();drawer=null}
+    if(!open){adjustWidth(false);drawer?.remove();grip.remove();drawer=null}
     else if(!drawer){
       drawer=document.createElement('iframe');drawer.id='tf-drawer';drawer.title='Trader Assistance';
       drawer.src=chrome.runtime.getURL('panel.html?embedded')+(shareHash()||'');
@@ -149,5 +158,13 @@
   function showShared(){if(shareHash()){toggle(false);toggle(true)}}
   mount();if(shareHash())showShared();else restore();addEventListener('hashchange',showShared);
   new MutationObserver(mount).observe(document.documentElement,{childList:true});
-  addEventListener('pageshow',e=>{mount();if(e.persisted)restore()});
+  function recover(){
+    if(document.hidden)return;
+    mount();position();
+    if(img.complete&&!img.naturalWidth)img.src=chrome.runtime.getURL('icons/ta-96.png');
+  }
+  new MutationObserver(mount).observe(edge,{childList:true});
+  addEventListener('pageshow',e=>{recover();if(e.persisted)restore()});
+  addEventListener('focus',recover);
+  document.addEventListener('visibilitychange',recover);
 })();

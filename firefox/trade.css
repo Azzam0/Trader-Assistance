@@ -89,3 +89,6 @@ html>#tf-edge:focus-visible>img{
 .tf-ref[data-tf] .ta-copy{display:inline-flex!important;align-items:center;gap:5px}
 .tf-ref[data-tf] .ta-copy svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2}
 .tf-ref[data-tf] .ta-copy.ta-failed{background:#731919!important;border:1px solid #ed6161!important;color:white!important}
+
+[data-tf=manual-copy]{display:block;background:#17191c;color:white;padding:8px;border:1px solid #ad4747;max-width:460px}
+[data-tf=manual-copy] textarea{display:block;color:white;background:#101010;width:100%;user-select:text;box-sizing:border-box}

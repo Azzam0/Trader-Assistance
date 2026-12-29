@@ -53,7 +53,7 @@ function setLook(a){
 }
 function setPalette(a){
   const depth=folders.reduce((max,f)=>Math.max(max,pathParts(f.id).length),4);
-  swatches('palette',Array.from({length:Math.max(depth,appearance.palette.length)},(_,i)=>i?'Level '+(i+1):'Main folders'),a.palette);
+  swatches('palette',Array.from({length:Math.max(depth,appearance.palette.length)},(_,i)=>['Main folders','Subfolders','Nested subfolders','Deep subfolders'][i]||'Nested folders · depth '+(i+1)),a.palette);
 }
 function openSettings(){
   if(!loaded)return;
@@ -90,6 +90,7 @@ function openSettings(){
   for(const id of ['limit'])$(id).oninvalid=()=>{const d=$(id).closest('details');d.hidden=false;d.open=true};
 }
 function closeSettings(){
+  setAdjust(false);
   $('settings').hidden=true;$('library').hidden=false;$('prefs').setAttribute('aria-pressed','false');
   paint(appearance);window.scrollTo(0,0);
 }

@@ -118,7 +118,7 @@ browser.runtime.onMessage.addListener((m,sender)=>{
         ()=>browser.tabs.update(sender.tab.id,{url:t.url})
       ).then(()=>true,async err=>{await browser.storage.session.remove(key);throw err});
     }
-    if(t?.complete)return (m.newTab?browser.tabs.create({url:t.url}):sender.tab?browser.tabs.update(sender.tab.id,{url:t.url}):browser.tabs.update({url:t.url})).then(()=>true);
+    if(t?.complete)return (m.newTab?browser.tabs.create({url:t.url,active:m.background!==true}):sender.tab?browser.tabs.update(sender.tab.id,{url:t.url}):browser.tabs.update({url:t.url})).then(()=>true);
   }
   if(m.type==='drawerReady'&&sender.tab)return browser.tabs.sendMessage(sender.tab.id,{type:'drawerReady'},{frameId:0}).catch(()=>false);
   if(m.type==='snapshot'&&sender.tab)return browser.tabs.sendMessage(sender.tab.id,{type:'snapshot'},{frameId:0}).catch(()=>null);
