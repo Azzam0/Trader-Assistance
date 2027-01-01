@@ -1,4 +1,4 @@
-Trader Assistance 1.4  |  Firefox desktop 142+
+Trader Assistance 1.3.1  |  Firefox desktop 142+
 
 Install or update
 Before switching from a development build, export your saved folders separately for each game.
@@ -8,7 +8,7 @@ signed XPI. Keep your existing signed installation and its data in place.
 The extension ID is unchanged. If necessary, restore the JSON backup with Import above the folder list.
 Trader Assistance is an independent tool. Grinding Gear Games does not sponsor, endorse or operate it.
 
-Version 1.4
+Version 1.3.1
 The installed version is shown at the bottom of Settings.
 Closing the sidebar no longer leaves an empty panel over the page.
 
