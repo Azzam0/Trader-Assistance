@@ -1,0 +1,38 @@
+name: Sign Firefox version
+
+# Started by hand only, once per version.
+on: workflow_dispatch
+
+permissions:
+  contents: write
+
+concurrency: sign-firefox
+
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check both builds
+        run: node --test tests/build.test.mjs
+      - name: Sign with Mozilla
+        env:
+          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: node sign.mjs
+      - name: Publish the signed file
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -p "require('./chrome/manifest.json').version")
+          gh release view "v$version" >/dev/null 2>&1 || gh release create "v$version" --target "$GITHUB_SHA" --title "$version" --notes ""
+          gh release upload "v$version" signed/*.xpi --clobber
+      - name: Tell Firefox about the update
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add updates.json
+          git diff --cached --quiet || git commit -m "Offer the signed version to Firefox"
+          git pull --rebase
+          git push

@@ -14,10 +14,12 @@ To update, export your libraries first. Then replace the files in the same `chro
 
 ## Firefox
 
-Install the signed XPI file once. Firefox then installs new versions automatically.
+Open the [latest release](https://github.com/Azzam0/Trader-Assistance/releases/latest) in Firefox and click the XPI file to install it. Firefox then installs new versions automatically.
 
 ## Development
 
 The code lives in `chrome` only. `node build.mjs` builds the Firefox package in `dist/firefox`, using the few Firefox-specific files in `firefox`.
 
 Run `node --test tests/build.test.mjs` to check both builds. `tests/browser.mjs` checks the Chrome build in a real browser.
+
+The "Sign Firefox version" workflow signs the current version with Mozilla and publishes it. Start it by hand.
