@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Trader Assistance",
-  "version": "1.1",
+  "version": "1.1.1",
   "description": "Save Path of Exile 1 and 2 trade searches, compare prices and track the cost of your next upgrades.",
   "browser_specific_settings": {
     "gecko": {
@@ -65,6 +65,7 @@
     }
   },
   "permissions": [
+    "activeTab",
     "storage",
     "scripting",
     "alarms",

@@ -204,6 +204,15 @@ const tradeFilters=(()=>{
   for(const type of ['pointerdown','mousedown','pointerup','mouseup','click','dblclick','touchstart','touchend'])
     window.addEventListener(type,tierEvent,true);
   let minimumOnly=false;
+  // Some modifiers, such as reduced flask duration, improve as the value falls.
+  function lowerIsBetter(tiers){
+    const best=tiers[0],worst=tiers.at(-1),middle=([a,b])=>(a+b)/2;
+    return best[2]>worst[2]&&middle(best)<middle(worst);
+  }
+  function tierBounds(min,max,falling){
+    if(!minimumOnly)return [String(min),String(max)];
+    return falling?['',String(max)]:[String(min),''];
+  }
   const toggle=document.createElement('button');
   toggle.type='button';
   const previews=new Map();
@@ -214,9 +223,10 @@ const tradeFilters=(()=>{
     const status=document.createElement('span');
     status.textContent=enabled?'✓ On':'Off';toggle.append(status);
     if(!active)return;
-    for(const [option,[min,max]] of previews){
-      option.lastElementChild.textContent=enabled?min+'+':min+'–'+max;
-      if(active.lo.value===String(min)&&active.hi.value===(enabled?'':String(max)))option.setAttribute('aria-current','true');
+    for(const [option,[min,max,falling]] of previews){
+      option.lastElementChild.textContent=!enabled?min+'–'+max:falling?'≤ '+max:min+'+';
+      const [low,high]=tierBounds(min,max,falling);
+      if(active.lo.value===low&&active.hi.value===high)option.setAttribute('aria-current','true');
       else option.removeAttribute('aria-current');
     }
     schedule();
@@ -243,7 +253,8 @@ const tradeFilters=(()=>{
       option.onclick=()=>{
         menu.hidePopover();
         if(!lo.isConnected||!hi.isConnected)return;
-        setValue(lo,bounds?.[0]??'');setValue(hi,minimumOnly?'':(bounds?.[1]??''));
+        const [low,high]=bounds?tierBounds(...bounds):['',''];
+        setValue(lo,low);setValue(hi,high);
         button.focus({preventScroll:true});update(state);schedule();
       };
       menu.append(option);
@@ -251,7 +262,8 @@ const tradeFilters=(()=>{
     choice('Clear tier');
     for(const group of groups){
       const title=document.createElement('strong');title.textContent=group.label;menu.append(title);
-      group.tiers.forEach(([a,b,level],i)=>choice('T'+(i+1)+' · iLvl '+level,[Math.min(a,b),Math.max(a,b)]));
+      const falling=lowerIsBetter(group.tiers);
+      group.tiers.forEach(([a,b,level],i)=>choice('T'+(i+1)+' · iLvl '+level,[Math.min(a,b),Math.max(a,b),falling]));
     }
     button.setAttribute('aria-expanded','true');
     displayMode(minimumOnly);menu.showPopover();place();
@@ -261,10 +273,16 @@ const tradeFilters=(()=>{
     const {lo,hi,groups,button}=state;
     button.disabled=lo.disabled||hi.disabled||lo.readOnly||hi.readOnly;
     const tiers=new Set();
-    for(const group of groups)group.tiers.forEach(([a,b],i)=>{
-      if(lo.value===String(Math.min(a,b))&&(hi.value===''||hi.value===String(Math.max(a,b))))tiers.add(i+1);
-    });
-    const name=tiers.size===1?'T'+[...tiers][0]+(hi.value===''?'+':''):'Tier';
+    for(const group of groups){
+      const falling=lowerIsBetter(group.tiers);
+      group.tiers.forEach(([a,b],i)=>{
+        const low=String(Math.min(a,b)),high=String(Math.max(a,b));
+        const exact=lo.value===low&&hi.value===high;
+        const open=falling?lo.value===''&&hi.value===high:lo.value===low&&hi.value==='';
+        if(exact||open)tiers.add(i+1);
+      });
+    }
+    const name=tiers.size===1?'T'+[...tiers][0]+(lo.value===''||hi.value===''?'+':''):'Tier';
     if(button.textContent!==name)button.textContent=name;
   }
   const dataIndex={};

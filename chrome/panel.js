@@ -316,6 +316,28 @@ function unpack(data){
   }
   return {folders:ordered,saved:entries};
 }
+// Set unreadable links aside so one of them cannot block the whole library.
+function separateLinks(book){
+  const readable=[],unreadable=[];
+  for(const entry of Array.isArray(book.saved)?book.saved:[])
+    (checkedLink(entry?.url)&&clean(entry.name)?readable:unreadable).push(entry);
+  return {book:{...book,saved:readable},unreadable};
+}
+async function setAsideUnreadable(data){
+  const patch={};
+  let count=0;
+  for(const g of games){
+    const {book,unreadable}=separateLinks(data['library'+g]);
+    if(!unreadable.length)continue;
+    const key='unreadable'+g,previous=(await store.get(key))[key]||[];
+    patch[key]=[...previous,...unreadable];
+    patch['library'+g]=data['library'+g]=book;
+    count+=unreadable.length;
+  }
+  if(!count)return;
+  await store.set(patch);
+  notice(count+' saved '+(count===1?'link':'links')+' could not be read.');
+}
 function mergeBackup(data,{saved,folders}){
   const incoming=unpack(data),next=[...folders],ids=new Map(),links=new Map(saved.map(s=>[s.url,s]));
   for(const f of incoming.folders){
@@ -779,6 +801,7 @@ async function read(){
     await store.set({library1:data.library1,library2:data.library2});
   }
   const old=await store.get(['wiki1','wiki2','craft1','craft2','db1','db2','web1','web2','merged20','webAssigned','lastGame']);
+  await setAsideUnreadable(data);
   const books=games.map(g=>unpack(data['library'+g]));
   if(!old.merged20){
     for(const g of games)for(const k of ['wiki','craft','db']){

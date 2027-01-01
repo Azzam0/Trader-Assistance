@@ -1,10 +1,23 @@
 'use strict';
-async function toggleAssistant(tab){
-  if(tab?.id!=null){
-    const active=await chrome.tabs.sendMessage(tab.id,{type:'toggleDrawer'},{frameId:0}).catch(()=>false);
-    if(active)return;
-  }
-  if(tab) return chrome.sidePanel.open({windowId:tab.windowId});
+// The browser only accepts a sidebar request made before the first await.
+// Decide from the address (activeTab) instead of waiting for the page to answer.
+let extraSites=[];
+chrome.storage.local.get('extraSites').then(x=>{extraSites=x.extraSites||[]});
+chrome.storage.onChanged.addListener((c,area)=>{if(area==='local'&&c.extraSites)extraSites=c.extraSites.newValue||[]});
+function matchesPattern(url,pattern){
+  const source=pattern.replace(/[.+?^${}()|[\]\\]/g,'\\$&').replace('://*\\.','://(?:[^/]+\\.)?').replace(/\*/g,'.*');
+  return new RegExp('^'+source+'$').test(url);
+}
+function hasDrawer(url){
+  if(!url)return false;
+  const [trade,,pages]=chrome.runtime.getManifest().content_scripts;
+  const address=url.split('#')[0];
+  return [...trade.matches,...pages.matches,...extraSites].some(pattern=>matchesPattern(address,pattern));
+}
+function toggleAssistant(tab){
+  if(tab?.id!=null&&hasDrawer(tab.url))
+    return chrome.tabs.sendMessage(tab.id,{type:'toggleDrawer'},{frameId:0}).catch(()=>false);
+  if(tab)return chrome.sidePanel.open({windowId:tab.windowId});
 }
 chrome.action.onClicked.addListener(toggleAssistant);
 const store=chrome.storage.local;
