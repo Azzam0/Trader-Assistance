@@ -388,3 +388,5 @@ header #game,header button{flex-shrink:0}
 [data-history-rarity="rare"]{color:#ffff77}
 [data-history-rarity="unique"]{color:#af6025}
 [data-history-rarity="unknown"]{color:#fff}
+
+#update:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:9px;flex:none;padding:7px 9px;margin-bottom:9px;border:1px solid var(--green);border-radius:7px;color:var(--text)}

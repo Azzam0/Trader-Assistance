@@ -9,10 +9,11 @@
 <script defer src="gallery.js"></script>
 <script defer src="themes.js"></script>
 <script defer src="look.js"></script>
-<script defer src="drag.js"></script><script defer src="panel.js"></script><script defer src="settings.js"></script>
+<script defer src="drag.js"></script><script defer src="panel.js"></script><script defer src="settings.js"></script><script defer src="updates.js"></script>
 </head>
 <body hidden>
 <header><h1 class="ta-brand"><img src="icons/brand.png" alt="Trader Assistance" title="Trader Assistance"></h1><span id="game" class="tag"></span><button id="prefs" aria-label="Settings" title="Settings">⚙</button><button title="Close Trader Assistance" aria-label="Close Trader Assistance" id="close">×</button></header>
+<div id="update" role="status" hidden></div>
 <section id="settings" hidden>
 <input id="findSettings" type="search" placeholder="Find a setting" aria-label="Find a setting">
 <details><summary>General</summary><button type="button" id="runSetup">Replay setup</button><div>Open saved searches and history in</div><label><input type="radio" name="targetTab" id="sameTab" checked> Current tab</label><label><input type="radio" name="targetTab" id="newTab"> New tab</label>
