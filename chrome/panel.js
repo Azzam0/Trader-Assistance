@@ -220,6 +220,17 @@ async function newSearch(folder){
   }
   editor(folder,view);
 }
+async function replaceSearch(entry){
+  const game=selected,view=await snapshot();
+  if(game!==selected||!saved.some(s=>s.url===entry.url))return;
+  if(view?.mismatch){notice('The URL is for '+view.league+'. Search in '+view.selectedLeague+' before saving.');return}
+  if(!view?.complete||view.site||view.game!==game){notice('Open a matching page for PoE '+game+'.');return}
+  if(!confirm('Replace “'+entry.name+'” with the current search? The old link cannot be restored.'))return;
+  editor(entry.folder,{...view,name:entry.name});
+  editing=entry.url;
+  $('title').textContent='Replace search';
+  if(!view.price)putPrice(entry,true);
+}
 function previewUnit(name){
   const img=$(name+'Img'),unit=$(name).value;
   img.hidden=!unit;
@@ -369,7 +380,7 @@ function deleteBranch(id){
 function menu(title,buttons){
   for(const b of buttons){
     const action=b.textContent.split(' ')[0];
-    const key=({Open:'tabs',Mark:'check',Undo:'undo',Export:'export',Edit:'edit',Rename:'edit',New:'addFolder',Delete:'delete',Move:'move',Copy:'copy'})[action];
+    const key=({Open:'tabs',Mark:'check',Undo:'undo',Export:'export',Edit:'edit',Rename:'edit',Replace:'bookmark',New:'addFolder',Delete:'delete',Move:'move',Copy:'copy'})[action];
     if(key)b.prepend(glyph(key));
     if(key==='delete')b.classList.add('danger');
   }
@@ -432,7 +443,13 @@ function moveSearch(entry,branch=false){
   };
   dialog.showModal();
 }
+// Background updates wait while a menu or a drag is in use.
+let outdated=false;
+function renderWhenIdle(){
+  if(menuOwner||libDrag)outdated=true;else render();
+}
 function render(){
+  outdated=false;
   cancelLibraryDrag();closeActions();const list=$('list');list.replaceChildren();
   const history=mode==='recent',q=$('filter').value.trim().toLowerCase();
   for(const k of ['saved','recent']){
@@ -566,6 +583,9 @@ function render(){
           const check=button(entry.done?'Undo completion':'Mark complete',(entry.done?'Undo completion for ':'Mark complete · ')+entry.name,
             ()=>saveState({saved:saved.map(e=>e.url===entry.url?{...e,done:!entry.done}:e)}));
           check.className='check';check.setAttribute('aria-pressed',String(!!entry.done));statusActions.push(check);
+          const replace=button('Replace search','Replace search '+entry.name,()=>replaceSearch(entry));
+          replace.disabled=!current?.complete||!!current.site||current.game!==selected||current.url===t.url;
+          statusActions.unshift(replace);
         }
         edit.textContent=!t.site?'Edit name and price':'Rename page';del.textContent=t.site?'Delete page':'Delete search';
         row.append(menu(entry.name,[edit,...statusActions,button('Move search','Move search',()=>moveSearch(entry)),
@@ -839,7 +859,7 @@ async function read(){
   else{
     ({saved,folders}=activeBook());tabs();
     recent=allHistory.filter(e=>tradeURL(e.url)?.game===selected);
-    render();
+    renderWhenIdle();
   }
   updateHeader();
   if(!loaded){
@@ -885,7 +905,9 @@ async function refresh(reset=false){
   const id=++request;
   const data=current?.league?await sendTradeMessage({type:'rates',url:current.url}).catch(()=>null):null;
   if(id!==request)return;
-  market=data||{error:'Rates unavailable.'};showMarket(reset);if(loaded)render();
+  const shownRates=m=>JSON.stringify([m.mode,m.rates,m.error]),before=shownRates(market);
+  market=data||{error:'Rates unavailable.'};showMarket(reset);
+  if(loaded&&(outdated||before!==shownRates(market)))renderWhenIdle();
   if(data?.mode==='manual'||(data?.mode==='off'&&!$('settings').hidden&&!$('hide').checked)){
     const feed=await sendTradeMessage({type:'reference',url:current.url}).catch(()=>({error:'POE Ninja unavailable.'}));
     if(id!==request)return;

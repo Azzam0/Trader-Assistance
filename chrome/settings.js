@@ -10,9 +10,6 @@ async function setupExtras(){
   originalKey=await sendTradeMessage({type:'shortcut'});
   $('shortcut').value=originalKey;
 }
-$('shortcut').readOnly=true;
-$('chromeKeys').onclick=()=>chrome.tabs.create({url:'chrome://extensions/shortcuts'});
-async function saveShortcut(){}
 async function showData(){
   const data=await store.get(['update1','update2']);
   const date=t=>{

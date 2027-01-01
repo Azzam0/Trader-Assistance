@@ -1,4 +1,4 @@
-Trader Assistance 1.2 | Google Chrome desktop 141+
+Trader Assistance 1.3 | Google Chrome desktop 141+
 Extract this ZIP, open chrome://extensions, enable Developer mode and
 choose Load unpacked. Select the folder containing manifest.json.
 Keep the folder in place. To update, back up your libraries first, replace
@@ -6,6 +6,14 @@ the files in the same folder, click Reload and refresh trade pages.
 Change shortcuts at chrome://extensions/shortcuts.
 
 Trader Assistance is an independent tool. Grinding Gear Games does not sponsor, endorse or operate it.
+
+Version 1.3
+Replace search in a saved search's menu swaps its link for the search that
+is open now. Check the name and price, then save.
+Open all searches opens one tab every 1.5 seconds.
+An open menu stays open while exchange rates refresh.
+Copy link works from the sidebar on trade pages.
+A failed update check is repeated after 30 minutes.
 
 Version 1.2
 The sidebar shows a line when a newer version is on GitHub. It checks at

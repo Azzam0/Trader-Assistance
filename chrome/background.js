@@ -103,10 +103,13 @@ onTradeMessage((m,sender)=>{
   }
   if(m.type==='openSearchTabs'&&Array.isArray(m.urls)&&[1,2].includes(m.game)){
     return (async()=>{
-      let opened=0;
+      let opened=0,first=true;
       for(const raw of m.urls){
         const t=tradeURL(raw);
         if(!t?.complete||t.game!==m.game)continue;
+        // Each tab runs a search on the trade site, so space them out.
+        if(!first)await new Promise(next=>setTimeout(next,1500));
+        first=false;
         try{
           await chrome.tabs.create({url:t.url,active:false,...(sender.tab?{windowId:sender.tab.windowId}:{})});
           opened++;

@@ -15,3 +15,9 @@ To update, export your libraries first. Then replace the files in the same `chro
 ## Firefox
 
 Install the signed XPI file once. Firefox then installs new versions automatically.
+
+## Development
+
+The code lives in `chrome` only. `node build.mjs` builds the Firefox package in `dist/firefox`, using the few Firefox-specific files in `firefox`.
+
+Run `node --test tests/build.test.mjs` to check both builds. `tests/browser.mjs` checks the Chrome build in a real browser.

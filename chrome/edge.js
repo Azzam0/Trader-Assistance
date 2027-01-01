@@ -140,7 +140,7 @@
     if(persist)sendTradeMessage({type:'drawer',open});
     if(!open){adjustWidth(false);drawer?.remove();grip.remove();drawer=null}
     else if(!drawer){
-      drawer=document.createElement('iframe');drawer.id='tf-drawer';drawer.title='Trader Assistance';
+      drawer=document.createElement('iframe');drawer.id='tf-drawer';drawer.title='Trader Assistance';drawer.allow='clipboard-write';
       drawer.src=chrome.runtime.getURL('panel.html?embedded')+(shareHash()||'');
     }
     resize(width);position();edge.title=(open?'Close':'Open')+' Trader Assistance';
