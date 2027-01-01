@@ -9,8 +9,9 @@ import {build} from './build.mjs';
 
 const root=path.dirname(fileURLToPath(import.meta.url));
 const api=process.env.AMO_BASE_URL||'https://addons.mozilla.org/api/v5/';
-const {AMO_JWT_ISSUER:key,AMO_JWT_SECRET:secret}=process.env;
+const key=process.env.AMO_JWT_ISSUER?.trim(),secret=process.env.AMO_JWT_SECRET?.trim();
 if(!key||!secret)throw Error('Add the AMO_JWT_ISSUER and AMO_JWT_SECRET secrets to the repository first.');
+if(!/^user:\d+:\d+$/.test(key))throw Error('AMO_JWT_ISSUER should look like user:123:456. Check that the two secrets are not swapped.');
 const waitLimit=Number(process.env.WAIT_MINUTES||20)*60000,interval=Number(process.env.POLL_SECONDS||15)*1000;
 
 const folder=build();
@@ -25,7 +26,10 @@ const request=url=>fetch(url,{headers:{Authorization:authorization()}});
 async function signedFile(){
   const response=await request(`${api}addons/addon/${encodeURIComponent(gecko.id)}/versions/v${version}/`);
   if(response.status===404)return null;
-  if(!response.ok)throw Error('Mozilla answered '+response.status+' when asked about version '+version);
+  if(!response.ok){
+    const {detail=''}=await response.json().catch(()=>({}));
+    throw Error('Mozilla answered '+response.status+' when asked about version '+version+'. '+detail);
+  }
   return (await response.json()).file;
 }
 
