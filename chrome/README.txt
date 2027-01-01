@@ -9,6 +9,7 @@ Trader Assistance is an independent tool. Grinding Gear Games does not sponsor, 
 
 Version 1.4
 The installed version is shown at the bottom of Settings.
+Closing the sidebar no longer leaves an empty panel over the page.
 
 Version 1.3
 Replace search in a saved search's menu swaps its link for the search that

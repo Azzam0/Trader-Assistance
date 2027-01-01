@@ -95,6 +95,18 @@ await check('Settings shows the installed version',async()=>{
   if(process.env.SHOT){await tab.setViewportSize({width:360,height:700});await tab.locator('#version').scrollIntoViewIfNeeded();await tab.screenshot({path:process.env.SHOT})}
   await tab.close();
 });
+await check('closing the sidebar leaves nothing behind',async()=>{
+  // Firefox can fire focus on the page while the focused sidebar is being removed.
+  const contexts=[],cdp=await ctx.newCDPSession(page);
+  cdp.on('Runtime.executionContextCreated',e=>contexts.push(e.context));
+  await visit('ok');await cdp.send('Runtime.enable');
+  const script=contexts.findLast(c=>c.origin==='chrome-extension://'+id&&c.auxData?.type==='isolated');
+  await cdp.send('Runtime.evaluate',{contextId:script.id,expression:`(()=>{const remove=Element.prototype.remove;
+    Element.prototype.remove=function(){remove.call(this);if(this.id==='tf-drawer')window.dispatchEvent(new Event('focus'))}})()`});
+  await page.locator('#tf-edge').click();await pause(600);
+  assert.equal(await page.locator('#tf-drawer').count(),0);
+  await page.locator('#tf-edge').click();await panel.locator('#list .item').first().waitFor();
+});
 await check('Minimum only follows the better direction',async()=>{
   await put({tierMinimumOnly:true});
   for(const [item,stat,want] of [['Iron Flask','Immunity to Poison during Effect, #% less Duration',['','44']],['Sapphire Ring','+# to maximum Life',['85','']]]){

@@ -138,7 +138,13 @@
   function toggle(open,persist=true){
     revision++;
     if(persist)sendTradeMessage({type:'drawer',open});
-    if(!open){adjustWidth(false);drawer?.remove();grip.remove();drawer=null}
+    if(!open){
+      adjustWidth(false);
+      // Forget the drawer first: removing a focused frame can fire focus, and recover() would put it back.
+      drawer=null;
+      for(const frame of document.querySelectorAll('html>iframe#tf-drawer'))frame.remove();
+      grip.remove();
+    }
     else if(!drawer){
       drawer=document.createElement('iframe');drawer.id='tf-drawer';drawer.title='Trader Assistance';drawer.allow='clipboard-write';
       drawer.src=chrome.runtime.getURL('panel.html?embedded')+(shareHash()||'');
