@@ -87,6 +87,14 @@ await check('update notice: newer, same and offline',async()=>{
   }
   const retry=(await get('updateCheck')).time+6*3600e3-Date.now();assert.ok(retry>25*60e3&&retry<=30*60e3);await tab.close();
 });
+await check('Settings shows the installed version',async()=>{
+  const tab=await ctx.newPage(),own=await worker.evaluate(()=>chrome.runtime.getManifest().version);
+  await tab.goto(`chrome-extension://${id}/panel.html`);await tab.locator('#prefs').click();
+  await tab.locator('#version').scrollIntoViewIfNeeded();
+  assert.equal(await tab.locator('#version').textContent(),'Version '+own);assert.ok(await tab.locator('#version').isVisible());
+  if(process.env.SHOT){await tab.setViewportSize({width:360,height:700});await tab.locator('#version').scrollIntoViewIfNeeded();await tab.screenshot({path:process.env.SHOT})}
+  await tab.close();
+});
 await check('Minimum only follows the better direction',async()=>{
   await put({tierMinimumOnly:true});
   for(const [item,stat,want] of [['Iron Flask','Immunity to Poison during Effect, #% less Duration',['','44']],['Sapphire Ring','+# to maximum Life',['85','']]]){

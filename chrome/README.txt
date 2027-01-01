@@ -1,4 +1,4 @@
-Trader Assistance 1.3 | Google Chrome desktop 141+
+Trader Assistance 1.4 | Google Chrome desktop 141+
 Extract this ZIP, open chrome://extensions, enable Developer mode and
 choose Load unpacked. Select the folder containing manifest.json.
 Keep the folder in place. To update, back up your libraries first, replace
@@ -6,6 +6,9 @@ the files in the same folder, click Reload and refresh trade pages.
 Change shortcuts at chrome://extensions/shortcuts.
 
 Trader Assistance is an independent tool. Grinding Gear Games does not sponsor, endorse or operate it.
+
+Version 1.4
+The installed version is shown at the bottom of Settings.
 
 Version 1.3
 Replace search in a saved search's menu swaps its link for the search that

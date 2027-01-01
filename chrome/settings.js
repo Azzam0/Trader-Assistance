@@ -1,6 +1,7 @@
 'use strict';
 const command='toggle-trade-slop',everySite='https://*/*';
 let originalKey='';
+$('version').textContent='Version '+chrome.runtime.getManifest().version;
 async function setupExtras(){
   $('orb').checked=appearance.orb!==false;
   $('autoData').checked=appearance.autoData!==false;
