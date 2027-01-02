@@ -3,9 +3,9 @@
         "tradefolio@local.invalid": {
             "updates": [
                 {
-                    "version": "1.3",
-                    "update_link": "https://github.com/Azzam0/Trader-Assistance/releases/download/v1.3/trader-assistance-1.3.xpi",
-                    "update_hash": "sha256:c8cd7830f9cbd1aab94a2446b722725456fd7761c8debe1c93423e6f94e443e0",
+                    "version": "1.3.1",
+                    "update_link": "https://github.com/Azzam0/Trader-Assistance/releases/download/v1.3.1/trader-assistance-1.3.1.xpi",
+                    "update_hash": "sha256:dbb6e2bd2d9a1d1de559cbb89f9a0361053f80d132e739708b8e17bbbfd93cd7",
                     "applications": {
                         "gecko": {
                             "strict_min_version": "142.0"
